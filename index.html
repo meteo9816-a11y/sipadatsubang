@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SIPADAT Subang — Sistem Peringatan Dini Pemadatan Tanah Sawah</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -36,7 +36,6 @@
             }
           },
           boxShadow: {
-            'phone': '0 28px 65px -12px rgba(11, 24, 44, 0.50), 0 0 0 1px rgba(255, 255, 255, 0.22)',
             'weather-card': '0 12px 28px -6px rgba(18, 38, 66, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04)',
             'pill-btn': '0 8px 20px -4px rgba(27, 54, 93, 0.38)'
           }
@@ -47,447 +46,519 @@
 
   <style>
     body {
-      background: radial-gradient(circle at 75% 35%, #345685 0%, #223A5E 48%, #14243D 100%);
-      min-height: 100vh;
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #F2F5F9;
       color: #1A222E;
       overflow-x: hidden;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .phone-frame {
-      width: 344px;
-      height: 740px;
-      border-radius: 42px;
-      background: #FFFFFF;
-      border: 6px solid #F1F4F8;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-    }
-    .phone-frame:hover { transform: translateY(-4px); }
-
-    .home-indicator {
-      width: 118px;
-      height: 4px;
-      background-color: #1A222E;
-      border-radius: 9999px;
-      opacity: 0.85;
-    }
-    .alsintan-stage {
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-3px); }
     }
     .weather-float { animation: floatSlow 3.8s ease-in-out infinite; }
-    #mini-subang-map { height: 175px; width: 100%; border-radius: 16px; z-index: 1; }
+    #mini-subang-map { height: 320px; width: 100%; border-radius: 16px; z-index: 1; }
+    @media (min-width: 1024px) {
+      #mini-subang-map { height: 380px; }
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-navySoil selection:text-white flex flex-col items-center justify-between py-5 px-4">
+<body class="antialiased selection:bg-navySoil selection:text-white min-h-screen">
 
-  <!-- Top Floating Control Bar -->
-  <header class="w-full max-w-[1160px] flex flex-wrap items-center justify-between gap-3 mb-5 px-3.5 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white shadow-lg z-30">
-    <div class="flex items-center gap-2.5 pl-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
-      <span class="text-xs sm:text-sm font-semibold tracking-tight text-white/95">SIPADAT Subang • Sistem Peringatan Dini Pemadatan Tanah</span>
-    </div>
-
-    <!-- Mode Switcher Pill -->
-    <div class="flex items-center bg-black/25 p-1 rounded-full border border-white/10">
-      <button id="btn-mode-showcase" onclick="setViewMode('showcase')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-navySoil shadow-sm">
-        3-Screen Showcase
-      </button>
-      <button id="btn-mode-single" onclick="setViewMode('single')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-white/85 hover:text-white">
-        Mode HP Tunggal
-      </button>
-    </div>
-
-    <!-- Quick Screen Jump (Single Mode) -->
-    <div id="single-nav-pills" class="hidden items-center gap-1.5 pr-1">
-      <button onclick="switchSingleScreen('home')" data-jump="home" class="jump-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-navySoil text-white border border-white/25 transition">1. Beranda Petani</button>
-      <button onclick="switchSingleScreen('details')" data-jump="details" class="jump-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 hover:bg-white/20 transition">2. Peta & Alsintan</button>
-      <button onclick="switchSingleScreen('weather')" data-jump="weather" class="jump-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 hover:bg-white/20 transition">3. Uji Tanah & BMKG</button>
-    </div>
-  </header>
-
-  <!-- Main Showcase Stage -->
-  <main id="showcase-stage" class="w-full max-w-[1160px] flex-1 flex flex-col lg:flex-row items-center justify-center gap-7 lg:gap-8 my-auto py-2">
-
-    <!-- =====================================================================
-         SCREEN 1 (LEFT): BERANDA PETANI & STATUS KELAYAKAN LAHAN
-    ====================================================================== -->
-    <section id="screen-home" class="phone-frame shadow-phone flex-shrink-0">
-      <!-- Top Deep Indigo Navy Header -->
-      <div class="bg-[#1B365D] pt-3 pb-16 px-5 text-white relative">
-        <!-- Status Bar -->
-        <div class="flex items-center justify-between text-[12px] font-semibold tracking-tight mb-4 px-1">
-          <span>06:00</span>
-          <div class="flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 16 12" fill="currentColor">
-              <rect x="0" y="8" width="2.5" height="4" rx="0.8"/>
-              <rect x="4" y="5.5" width="2.5" height="6.5" rx="0.8"/>
-              <rect x="8" y="3" width="2.5" height="9" rx="0.8"/>
-              <rect x="12" y="0.5" width="2.5" height="11.5" rx="0.8"/>
-            </svg>
-            <svg class="w-3.5 h-3.5" viewBox="0 0 16 12" fill="currentColor">
-              <path d="M8 9.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.6-2.1a5.2 5.2 0 0 1 7.2 0l1.1-1.2a6.8 6.8 0 0 0-9.4 0l1.1 1.2zm-2.5-2.6a8.8 8.8 0 0 1 12.2 0l1.1-1.2a10.4 10.4 0 0 0-14.4 0l1.1 1.2z"/>
-            </svg>
-            <div class="flex items-center">
-              <div class="w-[21px] h-[10.5px] border border-white/60 rounded-[3px] p-[1.5px] flex items-center">
-                <div class="w-full h-full bg-white rounded-[1.5px]"></div>
-              </div>
-              <div class="w-[1.5px] h-[4px] bg-white/60 rounded-r-sm ml-[1px]"></div>
-            </div>
-          </div>
+  <!-- =====================================================================
+       GERBANG MASUK: SELAMAT DATANG & MASUK AKUN APLIKASI
+  ====================================================================== -->
+  <div id="welcome-gate" class="min-h-screen flex flex-col lg:flex-row bg-white">
+    <!-- Sisi Kiri: Identitas Sistem -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-[#122642] via-[#1B365D] to-[#2A528A] text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-bold mb-6">
+          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span>KABUPATEN SUBANG • 84.591 HA SAWAH</span>
         </div>
 
-        <!-- Greeting & Profile -->
-        <div class="flex items-center justify-between mb-3.5">
+        <div class="flex items-center gap-3.5 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#C85A32] flex items-center justify-center font-extrabold text-xl shadow-lg">
+            SP
+          </div>
           <div>
-            <h1 class="text-[18px] leading-tight tracking-tight">
-              <span class="font-normal text-white/85">Halo, </span>
-              <span class="font-bold text-white">Mitra Tani Subang</span>
-            </h1>
-            <div id="live-date-label" class="text-[11px] text-[#D9E4F2] mt-0.5">
-              Pantauan Harian • 84.591 ha Lahan Sawah
-            </div>
-          </div>
-          <div onclick="shareWhatsApp()" title="Bagikan Status ke WA Gapoktan" class="w-10 h-10 rounded-full border-2 border-white/30 shadow-sm cursor-pointer hover:scale-105 transition bg-[#C85A32] flex items-center justify-center font-extrabold text-xs">
-            WA
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">SIPADAT Subang</h1>
+            <p class="text-xs sm:text-sm text-[#D9E4F2]">Sistem Peringatan Dini Pemadatan Tanah Sawah</p>
           </div>
         </div>
 
-        <!-- Desa Selector Pill (Terhubung Langsung ke API BMKG adm4) -->
-        <div class="relative flex items-center bg-white/12 border border-white/20 rounded-full px-3.5 py-2 backdrop-blur-sm">
-          <svg class="w-4 h-4 text-[#D9E4F2] mr-2 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
-            <circle cx="12" cy="11" r="2"/>
-          </svg>
-          <select id="desa-select" onchange="syncAllScreens()" class="bg-transparent text-xs font-semibold text-white focus:outline-none w-full cursor-pointer">
-            <option value="32.13.06.2001" data-kec="CIPUNAGARA" class="text-slate-900">Kec. Cipunagara — Ds. Tanjung (#1)</option>
-            <option value="32.13.16.2001" data-kec="PATOKBEUSI" class="text-slate-900">Kec. Patokbeusi — Ds. Ciberes (#2)</option>
-            <option value="32.13.15.2001" data-kec="PABUARAN" class="text-slate-900">Kec. Pabuaran — Ds. Pabuaran (#3)</option>
-            <option value="32.13.18.2001" data-kec="CIASEM" class="text-slate-900">Kec. Ciasem — Ds. Ciasem Hilir (#4)</option>
-            <option value="32.13.17.2001" data-kec="COMPRENG" class="text-slate-900">Kec. Compreng — Ds. Compreng (#5)</option>
-            <option value="32.13.20.2001" data-kec="BLANAKAN" class="text-slate-900">Kec. Blanakan — Ds. Blanakan</option>
-          </select>
-        </div>
+        <p class="text-sm text-white/85 leading-relaxed mt-5 max-w-md">
+          Aplikasi pemantauan kelayakan operasional alsintan berbasis <b>Indeks Hujan Anteseden (API, k = 0,74)</b>, <b>Data Resmi BMKG</b>, dan <b>Uji Gulung Benang Tanah (3 mm)</b> untuk mencegah pemadatan tanah sawah.
+        </p>
       </div>
 
-      <!-- Scrollable White Body overlapping Header -->
-      <div class="flex-1 bg-white px-5 pb-3 overflow-y-auto no-scrollbar relative">
-        <!-- Floating Status & Weather Card -->
-        <div onclick="handleScreenJump('weather')" title="Klik untuk detail prakiraan BMKG" class="-mt-11 bg-white rounded-[20px] p-4 shadow-weather-card border border-gray-100 cursor-pointer hover:border-navySoil/30 transition">
-          <!-- Status Badge Row -->
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-1.5 text-[#1A222E] font-bold text-[12px]">
-              <span id="home-kec-title">CIPUNAGARA</span>
-            </div>
-            <span id="home-status-pill" class="text-[10px] font-extrabold text-white bg-amber-600 px-2.5 py-0.5 rounded-full">MEMUAT BMKG...</span>
-          </div>
-
-          <!-- API Score + Weather Graphic -->
-          <div class="flex items-center justify-between mb-2.5">
-            <div class="flex items-center gap-3">
-              <div class="text-[28px] font-extrabold text-[#1A222E] tracking-tight leading-none">
-                <span id="home-api-val">48</span><span class="text-[13px] font-bold text-slate-500 ml-0.5">mm</span>
-              </div>
-              <div class="text-[10px] font-medium text-slate-500 leading-snug border-l border-gray-200 pl-2.5">
-                <div>24j BMKG: <span id="home-bmkg-24h" class="text-[#1A222E] font-bold">- mm</span></div>
-                <div>Kadar Liat: <span id="home-clay-val" class="text-[#C85A32] font-bold">40.3%</span></div>
-              </div>
-            </div>
-
-            <!-- Weather SVG -->
-            <div class="weather-float">
-              <svg class="w-13 h-11" viewBox="0 0 68 56" fill="none">
-                <circle cx="44" cy="20" r="10" fill="#F59E0B"/>
-                <path d="M18.5 44H42.5C46.6 44 50 40.7 50 36.6C50 32.8 47.1 29.7 43.4 29.3C42.2 24.5 37.9 21 32.8 21C27.2 21 22.6 25.2 22 30.6C17.8 31.1 14.5 34.6 14.5 38.9C14.5 41.7 16.2 44 18.5 44Z" fill="#93C5FD" stroke="#1B365D" stroke-width="1.6" stroke-linejoin="round"/>
-              </svg>
-            </div>
-          </div>
-
-          <!-- 4 Soil & Risk Metrics Row -->
-          <div class="grid grid-cols-4 gap-1.5 text-left pb-2.5 border-b border-dashed border-gray-200">
-            <div>
-              <div class="text-[9px] text-slate-500 font-medium">Luas Sawah</div>
-              <div id="m-luas" class="text-[11px] font-bold text-[#1A222E] mt-0.5">4.989 ha</div>
-            </div>
-            <div>
-              <div class="text-[9px] text-slate-500 font-medium">Hari Merah</div>
-              <div id="m-merah" class="text-[11px] font-bold text-[#C85A32] mt-0.5">68.2%</div>
-            </div>
-            <div>
-              <div class="text-[9px] text-slate-500 font-medium">Tunggu Aman</div>
-              <div id="m-tunggu" class="text-[11px] font-bold text-[#1A222E] mt-0.5">66.6 hr</div>
-            </div>
-            <div>
-              <div class="text-[9px] text-slate-500 font-medium">Kelembapan</div>
-              <div id="m-hu" class="text-[11px] font-bold text-[#1A222E] mt-0.5">86%</div>
-            </div>
-          </div>
-
-          <!-- Slider Hujan Anteseden 3 Hari Terakhir -->
-          <div class="pt-2">
-            <div class="flex justify-between text-[10px] font-bold text-slate-600">
-              <span>Hujan 3 Hari Lalu di Petak:</span>
-              <span class="text-navySoil"><span id="slider-rain-txt">30</span> mm</span>
-            </div>
-            <input type="range" id="rain-slider" min="0" max="120" step="5" value="30" oninput="document.getElementById('slider-rain-txt').textContent=this.value; syncAllScreens();" class="w-full accent-[#1B365D] h-1.5 bg-slate-200 rounded-lg cursor-pointer mt-1" />
-          </div>
-        </div>
-
-        <!-- 4 Kategori Keputusan & Alsintan -->
-        <div class="mt-3.5">
-          <h2 class="text-[13px] font-bold text-[#1A222E] mb-2">Protokol & Jenis Alsintan</h2>
-          <div class="grid grid-cols-4 gap-2">
-            <button onclick="selectCategory(this, 'Combine Harvester Rantai Karet (<25 kPa)')" class="cat-card bg-navySoil-soft border border-navySoil/30 rounded-[14px] py-2 px-1 flex flex-col items-center justify-center transition">
-              <span class="text-lg mb-0.5">🚜</span>
-              <span class="text-[10px] font-bold text-[#1A222E]">Crawler</span>
-            </button>
-            <button onclick="selectCategory(this, 'Traktor Roda 4 Pengolah Tanah')" class="cat-card bg-[#F4F6F8] hover:bg-navySoil-soft border border-transparent rounded-[14px] py-2 px-1 flex flex-col items-center justify-center transition">
-              <span class="text-lg mb-0.5">⚙️</span>
-              <span class="text-[10px] font-semibold text-[#1A222E]">Traktor R4</span>
-            </button>
-            <button onclick="selectCategory(this, 'Truk Angkut Gabah Ban Tekanan Tinggi')" class="cat-card bg-[#F4F6F8] hover:bg-navySoil-soft border border-transparent rounded-[14px] py-2 px-1 flex flex-col items-center justify-center transition">
-              <span class="text-lg mb-0.5">🚛</span>
-              <span class="text-[10px] font-semibold text-[#1A222E]">Truk Ban</span>
-            </button>
-            <button onclick="handleScreenJump('weather')" class="cat-card bg-[#FDF2EE] hover:bg-orange-100 border border-[#C85A32]/30 rounded-[14px] py-2 px-1 flex flex-col items-center justify-center transition">
-              <span class="text-lg mb-0.5">🖐️</span>
-              <span class="text-[10px] font-bold text-[#C85A32]">Uji 3 mm</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Rekomendasi Aksi Cepat -->
-        <div class="mt-3.5">
-          <div class="flex items-center justify-between mb-1.5">
-            <h2 class="text-[13px] font-bold text-[#1A222E]">Arahan Operasional Hari Ini</h2>
-            <button onclick="shareWhatsApp()" class="text-[10.5px] font-bold text-[#C85A32] hover:underline">Kirim WA &rarr;</button>
-          </div>
-          <div id="home-advice-box" class="bg-[#EEF4FA] border border-[#D9E4F2] rounded-[16px] p-3 text-[11px] leading-relaxed text-[#1A222E]">
-            Memuat rekomendasi operasional berbasis data BMKG...
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Navigation Bar -->
-      <nav class="bg-white border-t border-gray-100 px-4 pt-2 pb-2 flex flex-col items-center">
-        <div class="w-full grid grid-cols-4 gap-1">
-          <button onclick="handleNavClick('home')" data-tab="home" class="nav-tab flex flex-col items-center justify-center py-1 text-[#1B365D]">
-            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
-            <span class="text-[10px] font-bold">Beranda</span>
-          </button>
-          <button onclick="handleNavClick('farms')" data-tab="farms" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400 hover:text-[#1B365D] transition">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-            <span class="text-[10px] font-medium">Peta 30 Kec</span>
-          </button>
-          <button onclick="handleNavClick('stats')" data-tab="stats" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400 hover:text-[#1B365D] transition">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="5" width="3.5" height="15" rx="1"/></svg>
-            <span class="text-[10px] font-medium">Uji & BMKG</span>
-          </button>
-          <button onclick="shareWhatsApp()" data-tab="profile" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400 hover:text-[#C85A32] transition">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-            <span class="text-[10px] font-medium">Kirim WA</span>
-          </button>
-        </div>
-        <div class="home-indicator mt-2"></div>
-      </nav>
-    </section>
-
-
-    <!-- =====================================================================
-         SCREEN 2 (CENTER): PETA SPASIAL 30 KECAMATAN & PROFIL ALSINTAN
-    ====================================================================== -->
-    <section id="screen-details" class="phone-frame shadow-phone flex-shrink-0 lg:translate-y-4">
-      <!-- Top Light Slate Showcase Header -->
-      <div class="bg-[#EEF4FA] pt-3 pb-3 px-5">
-        <div class="flex items-center justify-between text-[12px] font-semibold tracking-tight text-[#1A222E] mb-3 px-1">
-          <span>06:00</span>
-          <div class="flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="2.5" height="4" rx="0.8"/><rect x="4" y="5.5" width="2.5" height="6.5" rx="0.8"/><rect x="8" y="3" width="2.5" height="9" rx="0.8"/><rect x="12" y="0.5" width="2.5" height="11.5" rx="0.8"/></svg>
-            <div class="w-[21px] h-[10.5px] border border-[#1A222E]/60 rounded-[3px] p-[1.5px] flex items-center"><div class="w-full h-full bg-[#1A222E] rounded-[1.5px]"></div></div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between mb-2">
-          <button onclick="handleScreenJump('home')" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-[#1A222E] hover:bg-gray-50 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <h2 class="text-[14px] font-bold text-[#1A222E]">Peta Spasial 30 Kecamatan</h2>
-          <span class="text-[10px] font-extrabold bg-[#1B365D] text-white px-2.5 py-1 rounded-full">k = 0,74</span>
-        </div>
-
-        <!-- Peta Interaktif Leaflet 30 Kecamatan Subang -->
-        <div class="bg-white p-1.5 rounded-[18px] shadow-sm border border-white">
-          <div id="mini-subang-map"></div>
-        </div>
-      </div>
-
-      <!-- Bottom Crisp White Sheet -->
-      <div class="flex-1 bg-white rounded-t-[26px] -mt-2 px-5 pt-3.5 pb-2 flex flex-col justify-between shadow-[0_-6px_20px_rgba(0,0,0,0.03)]">
-        <div class="overflow-y-auto no-scrollbar">
-          <!-- Nama Kecamatan & Indeks Risiko -->
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h1 id="detail-kec-name" class="text-[16px] font-extrabold text-[#1A222E] leading-snug">Kecamatan Cipunagara</h1>
-              <p id="detail-soil-sub" class="text-[11px] font-semibold text-[#C85A32] mt-0.5">Tekstur Liat 40,3% • Risiko Prioritas #1</p>
-            </div>
-            <div class="text-right">
-              <div class="text-[15px] font-extrabold text-[#1B365D]"><span id="detail-ha-hari">619.634</span></div>
-              <div class="text-[9.5px] font-semibold text-slate-500">ha·hari / musim</div>
-            </div>
-          </div>
-
-          <!-- Grafik Mini Dinamika API 2025/26 -->
-          <div class="mt-2.5 bg-[#F7F9FC] rounded-[14px] p-2.5 border border-slate-100">
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-[10.5px] font-bold text-[#1A222E]">Kurva API Harian (Musim 2025/26)</span>
-              <span class="text-[9.5px] font-semibold text-[#1B365D]">Ambang Merah ≥ 80 mm</span>
-            </div>
-            <canvas id="miniApiChart" height="92"></canvas>
-          </div>
-
-          <!-- Ringkasan Validasi & Ketahanan Model -->
-          <div class="mt-2.5">
-            <h3 class="text-[12px] font-bold text-[#1A222E] mb-1">Validasi Fisik & Ketahanan Skenario</h3>
-            <p class="text-[10.5px] leading-relaxed text-slate-500">
-              Tervalidasi kelembapan tanah ERA5-Land (<b class="text-slate-700">0,292 → 0,442 m³/m³</b>) dan konsistensi peringkat lintas skenario <b class="text-[#1B365D]">ρ = 0,984–0,996</b>.
-            </p>
-          </div>
-        </div>
-
-        <!-- Sticky Bottom CTA -->
-        <div class="pt-2 flex flex-col items-center">
-          <button onclick="handleScreenJump('weather')" class="w-full py-2.5 rounded-full bg-[#1B365D] hover:bg-[#122642] text-white font-semibold text-[12.5px] shadow-pill-btn flex items-center justify-center gap-2 transition active:scale-[0.98]">
-            <span>🖐️ Lanjut Uji Gulung Tanah (3 mm)</span>
-          </button>
-          <div class="home-indicator mt-2.5"></div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- =====================================================================
-         SCREEN 3 (RIGHT): PRAKIRAAN BMKG & UJI GULUNG BENANG TANAH
-    ====================================================================== -->
-    <section id="screen-weather" class="phone-frame shadow-phone flex-shrink-0">
-      <!-- Status Bar & Top Nav -->
-      <div class="bg-white pt-3 pb-2 px-5">
-        <div class="flex items-center justify-between text-[12px] font-semibold tracking-tight text-[#1A222E] mb-3 px-1">
-          <span>06:00</span>
-          <div class="flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="2.5" height="4" rx="0.8"/><rect x="4" y="5.5" width="2.5" height="6.5" rx="0.8"/><rect x="8" y="3" width="2.5" height="9" rx="0.8"/><rect x="12" y="0.5" width="2.5" height="11.5" rx="0.8"/></svg>
-            <div class="w-[21px] h-[10.5px] border border-[#1A222E]/60 rounded-[3px] p-[1.5px] flex items-center"><div class="w-full h-full bg-[#1A222E] rounded-[1.5px]"></div></div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <button onclick="handleScreenJump('home')" class="w-8 h-8 rounded-full bg-[#F4F6F9] hover:bg-gray-200/70 flex items-center justify-center text-[#1A222E] transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <h2 class="text-[14px] font-bold text-[#1A222E]">BMKG Live & Uji Tanah</h2>
-          <span class="w-8 h-8 rounded-full bg-[#FDF2EE] text-[#C85A32] font-extrabold text-[11px] flex items-center justify-center">SNI</span>
-        </div>
-      </div>
-
-      <!-- Main Weather Banner & Field Roll Test -->
-      <div class="flex-1 bg-white px-5 pt-1.5 pb-2 flex flex-col justify-between overflow-hidden relative">
+      <div class="relative z-10 grid grid-cols-3 gap-3 mt-8 pt-6 border-t border-white/15">
         <div>
-          <!-- Featured Terracotta/Navy Live BMKG Card -->
-          <div id="weather-top-card" class="bg-[#1B365D] rounded-[20px] p-4 text-white shadow-md transition-colors">
+          <div class="text-xl sm:text-2xl font-extrabold">30</div>
+          <div class="text-[11px] text-[#D9E4F2]">Kecamatan Subang</div>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-extrabold text-amber-300">k = 0,74</div>
+          <div class="text-[11px] text-[#D9E4F2]">Peluruhan Harian</div>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-300">Live</div>
+          <div class="text-[11px] text-[#D9E4F2]">API BMKG (adm4)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sisi Kanan: Form Selamat Datang & Masuk Akun -->
+    <div class="lg:w-7/12 flex-1 flex items-center justify-center p-6 sm:p-10 bg-[#F4F7FB]">
+      <div class="w-full max-w-md bg-white rounded-3xl p-7 sm:p-8 shadow-xl border border-slate-100">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#C85A32]">Selamat Datang</span>
+        <h2 class="text-2xl font-extrabold text-[#1A222E] mt-1">Masuk ke Aplikasi SIPADAT</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-6">Silakan masukkan identitas pengguna dan pilih wilayah pantauan desa Anda.</p>
+
+        <form onsubmit="submitLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pengguna / Gapoktan / UPJA</label>
+            <input id="input-username" type="text" required value="Mitra Tani Subang" placeholder="Contoh: Kelompok Tani Sri Makmur" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#1B365D] focus:bg-white transition" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Peran Akun</label>
+              <select id="input-role" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1B365D]">
+                <option value="Petani / Ketua Gapoktan">Petani / Ketua Gapoktan</option>
+                <option value="Operator Alsintan UPJA">Operator Alsintan UPJA</option>
+                <option value="Penyuluh Pertanian (PPL)">Penyuluh Pertanian (PPL)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Desa Pantauan Awal</label>
+              <select id="input-desa" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1B365D]">
+                <option value="32.13.06.2001">Cipunagara — Ds. Tanjung (#1)</option>
+                <option value="32.13.16.2001">Patokbeusi — Ds. Ciberes (#2)</option>
+                <option value="32.13.15.2001">Pabuaran — Ds. Pabuaran (#3)</option>
+                <option value="32.13.18.2001">Ciasem — Ds. Ciasem Hilir (#4)</option>
+                <option value="32.13.17.2001">Compreng — Ds. Compreng (#5)</option>
+                <option value="32.13.20.2001">Blanakan — Ds. Blanakan</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-[#1B365D] hover:bg-[#122642] text-white font-bold text-sm shadow-pill-btn transition active:scale-[0.99] mt-2">
+            Masuk ke Dashboard Aplikasi &rarr;
+          </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Akses langsung tanpa mengisi form:</span>
+          <button type="button" onclick="guestLogin()" class="font-bold text-[#C85A32] hover:underline">
+            Masuk Mode Tamu / Juri
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       APLIKASI UTAMA (TAMPILAN APLIKASI NYATA — RESPONSIF HP & DESKTOP)
+  ====================================================================== -->
+  <div id="real-app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-[#1B365D] text-white z-30">
+      <div class="p-6 border-b border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#C85A32] flex items-center justify-center font-extrabold text-sm shadow">SP</div>
+        <div>
+          <div class="font-extrabold text-base tracking-tight">SIPADAT Subang</div>
+          <div class="text-[11px] text-[#D9E4F2]">84.591 ha Lahan Sawah</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5">
+        <button onclick="switchSingleScreen('home')" data-jump="home" class="jump-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-white text-[#1B365D] transition">
+          <span>🏠</span><span>1. Beranda Petani</span>
+        </button>
+        <button onclick="switchSingleScreen('details')" data-jump="details" class="jump-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/80 hover:bg-white/10 transition">
+          <span>🗺️</span><span>2. Peta & Alsintan</span>
+        </button>
+        <button onclick="switchSingleScreen('weather')" data-jump="weather" class="jump-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/80 hover:bg-white/10 transition">
+          <span>🧪</span><span>3. Uji Tanah & BMKG</span>
+        </button>
+      </nav>
+
+      <!-- Info Akun & Keluar -->
+      <div class="p-4 border-t border-white/10 bg-[#122642]">
+        <div class="text-xs font-bold truncate" id="side-user-name">Mitra Tani Subang</div>
+        <div class="text-[11px] text-[#D9E4F2] truncate mb-3" id="side-user-role">Petani / Ketua Gapoktan</div>
+        <button onclick="logoutApp()" class="w-full py-2 rounded-lg bg-white/10 hover:bg-rose-600 text-xs font-bold text-white transition">
+          Keluar / Ganti Akun
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN UTAMA -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-8">
+
+      <!-- TOP HEADER BAR -->
+      <header class="bg-[#1B365D] text-white px-4 sm:px-8 pt-4 pb-6 shadow-md">
+        <div class="max-w-5xl mx-auto">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h1 class="text-lg sm:text-xl leading-tight tracking-tight">
+                <span class="font-normal text-white/85">Halo, </span>
+                <span id="top-greeting-name" class="font-bold text-white">Mitra Tani Subang</span>
+              </h1>
+              <div id="live-date-label" class="text-xs text-[#D9E4F2] mt-0.5">
+                <span id="top-role-badge">Petani / Ketua Gapoktan</span> • Pantauan Harian 84.591 ha Lahan Sawah
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="shareWhatsApp()" title="Bagikan Status ke WA Gapoktan" class="px-3.5 py-2 rounded-full bg-[#C85A32] hover:bg-[#a84724] text-white font-extrabold text-xs shadow-sm transition">
+                📲 Kirim WA
+              </button>
+              <button onclick="logoutApp()" class="lg:hidden px-3 py-2 rounded-full bg-white/15 hover:bg-rose-600 text-white font-bold text-xs transition">
+                Keluar
+              </button>
+            </div>
+          </div>
+
+          <!-- Desa Selector Pill (Terhubung Langsung ke API BMKG adm4) -->
+          <div class="relative flex items-center bg-white/12 border border-white/25 rounded-full px-4 py-2.5 backdrop-blur-sm">
+            <svg class="w-4 h-4 text-[#D9E4F2] mr-2.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+              <circle cx="12" cy="11" r="2"/>
+            </svg>
+            <select id="desa-select" onchange="syncAllScreens()" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none w-full cursor-pointer">
+              <option value="32.13.06.2001" data-kec="CIPUNAGARA" class="text-slate-900">Kec. Cipunagara — Ds. Tanjung (#1)</option>
+              <option value="32.13.16.2001" data-kec="PATOKBEUSI" class="text-slate-900">Kec. Patokbeusi — Ds. Ciberes (#2)</option>
+              <option value="32.13.15.2001" data-kec="PABUARAN" class="text-slate-900">Kec. Pabuaran — Ds. Pabuaran (#3)</option>
+              <option value="32.13.18.2001" data-kec="CIASEM" class="text-slate-900">Kec. Ciasem — Ds. Ciasem Hilir (#4)</option>
+              <option value="32.13.17.2001" data-kec="COMPRENG" class="text-slate-900">Kec. Compreng — Ds. Compreng (#5)</option>
+              <option value="32.13.20.2001" data-kec="BLANAKAN" class="text-slate-900">Kec. Blanakan — Ds. Blanakan</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTAINER (3 HALAMAN TERINTEGRASI) -->
+      <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 pt-5">
+
+        <!-- =================================================================
+             HALAMAN 1: BERANDA PETANI & STATUS KELAYAKAN LAHAN
+        ================================================================== -->
+        <section id="screen-home" class="space-y-5">
+          <!-- Floating Status & Weather Card -->
+          <div onclick="switchSingleScreen('weather')" title="Klik untuk detail prakiraan BMKG" class="bg-white rounded-[22px] p-5 shadow-weather-card border border-gray-100 cursor-pointer hover:border-navySoil/30 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2 text-[#1A222E] font-extrabold text-sm sm:text-base">
+                <span id="home-kec-title">KEC. CIPUNAGARA</span>
+              </div>
+              <span id="home-status-pill" class="text-xs font-extrabold text-white bg-amber-600 px-3 py-1 rounded-full">MEMUAT BMKG...</span>
+            </div>
+
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-4">
+                <div class="text-3xl sm:text-4xl font-extrabold text-[#1A222E] tracking-tight leading-none">
+                  <span id="home-api-val">48</span><span class="text-sm font-bold text-slate-500 ml-1">mm</span>
+                </div>
+                <div class="text-xs font-medium text-slate-500 leading-snug border-l border-gray-200 pl-3.5">
+                  <div>24j BMKG: <span id="home-bmkg-24h" class="text-[#1A222E] font-bold">- mm</span></div>
+                  <div>Kadar Liat: <span id="home-clay-val" class="text-[#C85A32] font-bold">40.3%</span></div>
+                </div>
+              </div>
+
+              <div class="weather-float">
+                <svg class="w-16 h-14" viewBox="0 0 68 56" fill="none">
+                  <circle cx="44" cy="20" r="10" fill="#F59E0B"/>
+                  <path d="M18.5 44H42.5C46.6 44 50 40.7 50 36.6C50 32.8 47.1 29.7 43.4 29.3C42.2 24.5 37.9 21 32.8 21C27.2 21 22.6 25.2 22 30.6C17.8 31.1 14.5 34.6 14.5 38.9C14.5 41.7 16.2 44 18.5 44Z" fill="#93C5FD" stroke="#1B365D" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 4 Soil & Risk Metrics Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left pb-3.5 border-b border-dashed border-gray-200">
+              <div class="bg-slate-50 p-2.5 rounded-xl">
+                <div class="text-[11px] text-slate-500 font-medium">Luas Sawah</div>
+                <div id="m-luas" class="text-xs sm:text-sm font-bold text-[#1A222E] mt-0.5">4.989 ha</div>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl">
+                <div class="text-[11px] text-slate-500 font-medium">Hari Merah</div>
+                <div id="m-merah" class="text-xs sm:text-sm font-bold text-[#C85A32] mt-0.5">68.2%</div>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl">
+                <div class="text-[11px] text-slate-500 font-medium">Tunggu Aman</div>
+                <div id="m-tunggu" class="text-xs sm:text-sm font-bold text-[#1A222E] mt-0.5">66.6 hr</div>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl">
+                <div class="text-[11px] text-slate-500 font-medium">Kelembapan</div>
+                <div id="m-hu" class="text-xs sm:text-sm font-bold text-[#1A222E] mt-0.5">86%</div>
+              </div>
+            </div>
+
+            <!-- Slider Hujan Anteseden 3 Hari Terakhir -->
+            <div class="pt-3.5">
+              <div class="flex justify-between text-xs font-bold text-slate-700">
+                <span>Hujan 3 Hari Lalu di Petak:</span>
+                <span class="text-navySoil bg-navySoil-soft px-2.5 py-0.5 rounded-full"><span id="slider-rain-txt">30</span> mm</span>
+              </div>
+              <input type="range" id="rain-slider" min="0" max="120" step="5" value="30" oninput="document.getElementById('slider-rain-txt').textContent=this.value; syncAllScreens();" class="w-full accent-[#1B365D] h-2 bg-slate-200 rounded-lg cursor-pointer mt-2" />
+            </div>
+          </div>
+
+          <!-- 4 Kategori Keputusan & Alsintan -->
+          <div class="bg-white rounded-[22px] p-5 shadow-sm border border-gray-100">
+            <h2 class="text-sm font-bold text-[#1A222E] mb-3">Protokol & Jenis Alsintan</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <button onclick="selectCategory(this, 'Combine Harvester Rantai Karet (<25 kPa)')" class="cat-card bg-navySoil-soft border-2 border-navySoil/40 rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center transition">
+                <span class="text-2xl mb-1">🚜</span>
+                <span class="text-xs font-bold text-[#1A222E]">Crawler</span>
+              </button>
+              <button onclick="selectCategory(this, 'Traktor Roda 4 Pengolah Tanah')" class="cat-card bg-[#F4F6F8] hover:bg-navySoil-soft border border-transparent rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center transition">
+                <span class="text-2xl mb-1">⚙️</span>
+                <span class="text-xs font-semibold text-[#1A222E]">Traktor R4</span>
+              </button>
+              <button onclick="selectCategory(this, 'Truk Angkut Gabah Ban Tekanan Tinggi')" class="cat-card bg-[#F4F6F8] hover:bg-navySoil-soft border border-transparent rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center transition">
+                <span class="text-2xl mb-1">🚛</span>
+                <span class="text-xs font-semibold text-[#1A222E]">Truk Ban</span>
+              </button>
+              <button onclick="switchSingleScreen('weather')" class="cat-card bg-[#FDF2EE] hover:bg-orange-100 border border-[#C85A32]/30 rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center transition">
+                <span class="text-2xl mb-1">🖐️</span>
+                <span class="text-xs font-bold text-[#C85A32]">Uji 3 mm</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Rekomendasi Aksi Cepat -->
+          <div class="bg-white rounded-[22px] p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-[#1A222E]">Arahan Operasional Hari Ini</h2>
+              <button onclick="shareWhatsApp()" class="text-xs font-bold text-[#C85A32] hover:underline">Kirim WA &rarr;</button>
+            </div>
+            <div id="home-advice-box" class="bg-[#EEF4FA] border border-[#D9E4F2] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed text-[#1A222E]">
+              Memuat rekomendasi operasional berbasis data BMKG...
+            </div>
+          </div>
+        </section>
+
+
+        <!-- =================================================================
+             HALAMAN 2: PETA SPASIAL 30 KECAMATAN & PROFIL ALSINTAN
+        ================================================================== -->
+        <section id="screen-details" class="hidden space-y-5">
+          <div class="bg-white rounded-[22px] p-5 shadow-sm border border-gray-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-[#1A222E]">Peta Spasial 30 Kecamatan Subang</h2>
+                <p class="text-xs text-slate-500">Default OpenStreetMap • Gunakan tombol layer di pojok kanan atas peta untuk ganti basemap</p>
+              </div>
+              <span class="text-xs font-extrabold bg-[#1B365D] text-white px-3 py-1 rounded-full">k = 0,74</span>
+            </div>
+
+            <!-- Peta Interaktif Leaflet 30 Kecamatan Subang -->
+            <div class="rounded-2xl overflow-hidden border border-slate-200">
+              <div id="mini-subang-map"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-[22px] p-5 shadow-sm border border-gray-100 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h1 id="detail-kec-name" class="text-lg font-extrabold text-[#1A222E] leading-snug">Kecamatan Cipunagara</h1>
+                <p id="detail-soil-sub" class="text-xs font-semibold text-[#C85A32] mt-0.5">Tekstur Liat 40,3% • Risiko Prioritas #1</p>
+              </div>
+              <div class="text-right">
+                <div class="text-lg font-extrabold text-[#1B365D]"><span id="detail-ha-hari">619.634</span></div>
+                <div class="text-[11px] font-semibold text-slate-500">ha·hari / musim</div>
+              </div>
+            </div>
+
+            <!-- Grafik Dinamika API 2025/26 -->
+            <div class="bg-[#F7F9FC] rounded-2xl p-4 border border-slate-100">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-[#1A222E]">Kurva API Harian (Musim 2025/26)</span>
+                <span class="text-[11px] font-semibold text-[#1B365D]">Ambang Merah ≥ 80 mm</span>
+              </div>
+              <canvas id="miniApiChart" height="120"></canvas>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold text-[#1A222E] mb-1">Validasi Fisik & Ketahanan Skenario</h3>
+              <p class="text-xs leading-relaxed text-slate-600">
+                Tervalidasi kelembapan tanah ERA5-Land (<b class="text-slate-800">0,292 → 0,442 m³/m³</b>) dan konsistensi peringkat lintas skenario <b class="text-[#1B365D]">ρ = 0,984–0,996</b>.
+              </p>
+            </div>
+
+            <button onclick="switchSingleScreen('weather')" class="w-full py-3 rounded-full bg-[#1B365D] hover:bg-[#122642] text-white font-semibold text-xs sm:text-sm shadow-pill-btn flex items-center justify-center gap-2 transition">
+              <span>🖐️ Lanjut Uji Gulung Tanah (3 mm)</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =================================================================
+             HALAMAN 3: PRAKIRAAN BMKG & UJI GULUNG BENANG TANAH
+        ================================================================== -->
+        <section id="screen-weather" class="hidden space-y-5 relative">
+          <!-- Featured Live BMKG Card -->
+          <div id="weather-top-card" class="bg-[#1B365D] rounded-[22px] p-5 text-white shadow-md transition-colors">
             <div class="flex items-center justify-between">
               <div>
-                <div id="w-loc-date" class="text-[10.5px] font-medium text-[#D9E4F2]">API BMKG • Cipunagara</div>
-                <div class="text-[28px] font-extrabold tracking-tight leading-none mt-1.5">
-                  <span id="w-rain-total">0.0</span><span class="text-[15px] font-bold ml-1">mm / 24j</span>
+                <div id="w-loc-date" class="text-xs font-medium text-[#D9E4F2]">API BMKG • Cipunagara</div>
+                <div class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none mt-2">
+                  <span id="w-rain-total">0.0</span><span class="text-base font-bold ml-1">mm / 24j</span>
                 </div>
-                <div id="w-status-sub" class="text-[11px] font-semibold text-amber-300 mt-1.5">Status: Memuat data...</div>
+                <div id="w-status-sub" class="text-xs font-semibold text-amber-300 mt-2">Status: Memuat data...</div>
               </div>
 
               <div class="flex flex-col items-center weather-float">
-                <svg class="w-14 h-12" viewBox="0 0 72 60" fill="none">
+                <svg class="w-16 h-14" viewBox="0 0 72 60" fill="none">
                   <circle cx="46" cy="24" r="11" fill="#FACC15"/>
                   <path d="M18 46H48C53.5 46 58 41.7 58 36.4C58 31.4 54.1 27.3 49.1 26.8C47.5 20.5 41.8 16 35 16C27.5 16 21.4 21.5 20.6 28.7C15.1 29.4 11 34 11 39.6C11 43.1 14.1 46 18 46Z" fill="#FFFFFF"/>
                 </svg>
-                <span id="w-cond-label" class="text-[10.5px] font-semibold text-white">Berawan</span>
+                <span id="w-cond-label" class="text-xs font-semibold text-white">Berawan</span>
               </div>
             </div>
 
-            <div id="w-advisory-line" class="border-t border-white/15 mt-2.5 pt-2 text-[10.5px] font-medium text-[#EBF4FA]">
+            <div id="w-advisory-line" class="border-t border-white/15 mt-3 pt-2.5 text-xs font-medium text-[#EBF4FA]">
               Prakiraan per 3 jam langsung dari server BMKG.
             </div>
           </div>
 
-          <!-- Uji Gulung Benang Tanah (3 mm) Header -->
-          <div class="flex items-center justify-between mt-3.5 mb-2">
-            <h3 class="text-[13.5px] font-bold text-[#1A222E]">Uji Gulung Tanah (3 mm)</h3>
-            <button onclick="openNoteModal()" class="text-[10.5px] font-bold text-[#1B365D] bg-[#EEF4FA] px-2.5 py-1 rounded-full">+ Catat Petak</button>
-          </div>
-
-          <!-- 2 Tombol Keputusan Lapangan -->
-          <div class="grid grid-cols-2 gap-2 mb-2.5">
-            <button onclick="evalRollTest(true)" class="p-2.5 rounded-[14px] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
-              <div class="text-[11px] font-extrabold text-emerald-800">✅ Gulungan Retak</div>
-              <div class="text-[9.5px] text-emerald-700 mt-0.5">Patah sebelum Ø 3 mm</div>
-            </button>
-            <button onclick="evalRollTest(false)" class="p-2.5 rounded-[14px] bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition">
-              <div class="text-[11px] font-extrabold text-rose-800">🛑 Gulungan Utuh</div>
-              <div class="text-[9.5px] text-rose-700 mt-0.5">Lengket seperti cacing</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Scrollable BMKG 3-Hourly & Field Notes List -->
-        <div id="notes-list-container" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5 pb-1">
-          <!-- Diisi otomatis oleh jadwal 3-jam BMKG -->
-        </div>
-
-        <!-- Bottom CTA Button -->
-        <div class="pt-2 flex flex-col items-center bg-white">
-          <button onclick="shareWhatsApp()" class="w-full py-2.5 rounded-full bg-[#C85A32] hover:bg-[#A84724] text-white font-semibold text-[12.5px] shadow-pill-btn flex items-center justify-center gap-2 transition active:scale-[0.98]">
-            <span>📲 Kirim Keputusan ke Grup WA Petani</span>
-          </button>
-          <div class="home-indicator mt-2.5"></div>
-        </div>
-
-        <!-- Modal Catatan Lapangan Penyuluh/Petani -->
-        <div id="note-modal" class="hidden absolute inset-0 bg-black/45 backdrop-blur-[2px] z-20 flex items-end p-4">
-          <div class="w-full bg-white rounded-[24px] p-4 shadow-xl border border-gray-100">
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-[13.5px] font-bold text-[#1A222E]">Catat Hasil Cek Petak Sawah</h4>
-              <button onclick="closeNoteModal()" class="w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center">✕</button>
+          <!-- Uji Gulung Benang Tanah (3 mm) & Jadwal 3-Jam BMKG -->
+          <div class="bg-white rounded-[22px] p-5 shadow-sm border border-gray-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#1A222E]">Uji Gulung Tanah (3 mm)</h3>
+              <button onclick="openNoteModal()" class="text-xs font-bold text-[#1B365D] bg-[#EEF4FA] px-3 py-1.5 rounded-full hover:bg-blue-100 transition">+ Catat Petak</button>
             </div>
-            <textarea id="new-note-text" rows="3" placeholder="Contoh: Blok Utara Desa Tanjung masih tergenang, jadwal combine ditunda 2 hari..." class="w-full rounded-xl bg-[#F4F6F9] p-3 text-xs text-[#1A222E] focus:outline-none focus:ring-2 focus:ring-[#1B365D] resize-none"></textarea>
-            <div class="flex gap-2 mt-3">
-              <button onclick="closeNoteModal()" class="flex-1 py-2 rounded-full bg-gray-100 text-slate-600 text-xs font-semibold">Batal</button>
-              <button onclick="saveNewNote()" class="flex-1 py-2 rounded-full bg-[#1B365D] text-white text-xs font-semibold shadow-sm">Simpan</button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="evalRollTest(true)" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
+                <div class="text-xs font-extrabold text-emerald-800">✅ Gulungan Retak</div>
+                <div class="text-[11px] text-emerald-700 mt-0.5">Patah sebelum Ø 3 mm (Aman masuk alsintan)</div>
+              </button>
+              <button onclick="evalRollTest(false)" class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition">
+                <div class="text-xs font-extrabold text-rose-800">🛑 Gulungan Utuh</div>
+                <div class="text-[11px] text-rose-700 mt-0.5">Lengket seperti cacing (Tunda masuk alsintan)</div>
+              </button>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Prakiraan Per 3 Jam BMKG & Catatan Petak</h4>
+              <div id="notes-list-container" class="space-y-2.5"></div>
+            </div>
+
+            <button onclick="shareWhatsApp()" class="w-full py-3 rounded-full bg-[#C85A32] hover:bg-[#A84724] text-white font-semibold text-xs sm:text-sm shadow-pill-btn flex items-center justify-center gap-2 transition">
+              <span>📲 Kirim Keputusan ke Grup WA Petani</span>
+            </button>
+          </div>
+
+          <!-- Modal Catatan Lapangan Penyuluh/Petani -->
+          <div id="note-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-3xl p-5 shadow-2xl border border-gray-100">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm font-bold text-[#1A222E]">Catat Hasil Cek Petak Sawah</h4>
+                <button onclick="closeNoteModal()" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center">✕</button>
+              </div>
+              <textarea id="new-note-text" rows="3" placeholder="Contoh: Blok Utara Desa Tanjung masih tergenang, jadwal combine ditunda 2 hari..." class="w-full rounded-xl bg-[#F4F6F9] p-3 text-xs sm:text-sm text-[#1A222E] focus:outline-none focus:ring-2 focus:ring-[#1B365D] resize-none"></textarea>
+              <div class="flex gap-2 mt-3">
+                <button onclick="closeNoteModal()" class="flex-1 py-2.5 rounded-full bg-gray-100 text-slate-600 text-xs font-semibold">Batal</button>
+                <button onclick="saveNewNote()" class="flex-1 py-2.5 rounded-full bg-[#1B365D] text-white text-xs font-semibold shadow-sm">Simpan</button>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR (KHUSUS TAMPILAN HP) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 px-3 py-2 z-30">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchSingleScreen('home')" data-jump="home" class="mob-jump-btn flex flex-col items-center justify-center py-1 text-[#1B365D]">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
+          <span class="text-[10px] font-bold">Beranda</span>
+        </button>
+        <button onclick="switchSingleScreen('details')" data-jump="details" class="mob-jump-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          <span class="text-[10px] font-medium">Peta 30 Kec</span>
+        </button>
+        <button onclick="switchSingleScreen('weather')" data-jump="weather" class="mob-jump-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="5" width="3.5" height="15" rx="1"/></svg>
+          <span class="text-[10px] font-medium">Uji & BMKG</span>
+        </button>
+        <button onclick="shareWhatsApp()" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-[#C85A32]">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          <span class="text-[10px] font-medium">Kirim WA</span>
+        </button>
       </div>
-    </section>
-
-  </main>
+    </nav>
+  </div>
 
   <!-- Toast Feedback -->
-  <div id="app-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1A222E]/95 text-white px-4 py-2 rounded-full text-xs font-medium shadow-xl border border-white/10 opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+  <div id="app-toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-[#1A222E]/95 text-white px-4 py-2 rounded-full text-xs font-medium shadow-xl border border-white/10 opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
     <span id="toast-message">Status diperbarui</span>
   </div>
 
   <script>
-    let viewMode = 'showcase';
     let activeSingleScreen = 'home';
     let selectedTool = 'Combine Harvester Rantai Karet (<25 kPa)';
     let webData = null, geoData = null, mapObj = null, geoLayer = null, chartObj = null;
 
+    // ==================== MANAJEMEN MASUK & KELUAR AKUN ====================
+    function checkSavedSession() {
+      const saved = localStorage.getItem('sipadat_session');
+      if (saved) {
+        const user = JSON.parse(saved);
+        enterAppWithUser(user);
+      }
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const user = {
+        name: document.getElementById('input-username').value.trim() || 'Mitra Tani Subang',
+        role: document.getElementById('input-role').value,
+        adm4: document.getElementById('input-desa').value
+      };
+      localStorage.setItem('sipadat_session', JSON.stringify(user));
+      enterAppWithUser(user);
+    }
+
+    function guestLogin() {
+      const user = {
+        name: 'Mitra Tani Subang (Tamu)',
+        role: 'Evaluasi Sistem & Lapangan',
+        adm4: '32.13.06.2001'
+      };
+      localStorage.setItem('sipadat_session', JSON.stringify(user));
+      enterAppWithUser(user);
+    }
+
+    function enterAppWithUser(user) {
+      document.getElementById('top-greeting-name').textContent = user.name;
+      document.getElementById('top-role-badge').textContent = user.role;
+      document.getElementById('side-user-name').textContent = user.name;
+      document.getElementById('side-user-role').textContent = user.role;
+      if (user.adm4) {
+        document.getElementById('desa-select').value = user.adm4;
+      }
+      document.getElementById('welcome-gate').classList.add('hidden');
+      document.getElementById('real-app-shell').classList.remove('hidden');
+      syncAllScreens();
+    }
+
+    function logoutApp() {
+      localStorage.removeItem('sipadat_session');
+      document.getElementById('real-app-shell').classList.add('hidden');
+      document.getElementById('welcome-gate').classList.remove('hidden');
+    }
+
+    // ==================== NOTIFIKASI & NAVIGASI ====================
     let toastTimeout;
     function showToast(msg) {
       const toast = document.getElementById('app-toast');
@@ -501,35 +572,6 @@
       }, 2600);
     }
 
-    function setViewMode(mode) {
-      viewMode = mode;
-      const btnShowcase = document.getElementById('btn-mode-showcase');
-      const btnSingle = document.getElementById('btn-mode-single');
-      const singlePills = document.getElementById('single-nav-pills');
-      const screens = {
-        home: document.getElementById('screen-home'),
-        details: document.getElementById('screen-details'),
-        weather: document.getElementById('screen-weather')
-      };
-
-      if (mode === 'showcase') {
-        btnShowcase.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-navySoil shadow-sm';
-        btnSingle.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-white/85 hover:text-white';
-        singlePills.classList.add('hidden');
-        singlePills.classList.remove('flex');
-        Object.values(screens).forEach(el => el.classList.remove('hidden'));
-        screens.details.classList.add('lg:translate-y-4');
-      } else {
-        btnSingle.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-navySoil shadow-sm';
-        btnShowcase.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-white/85 hover:text-white';
-        singlePills.classList.remove('hidden');
-        singlePills.classList.add('flex');
-        screens.details.classList.remove('lg:translate-y-4');
-        switchSingleScreen(activeSingleScreen);
-      }
-      setTimeout(() => { if (mapObj) mapObj.invalidateSize(); }, 150);
-    }
-
     function switchSingleScreen(screenKey) {
       activeSingleScreen = screenKey;
       const screens = {
@@ -540,45 +582,36 @@
       Object.entries(screens).forEach(([key, el]) => {
         el.classList.toggle('hidden', key !== screenKey);
       });
+
       document.querySelectorAll('.jump-btn').forEach(btn => {
         btn.className = btn.dataset.jump === screenKey
-          ? 'jump-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-navySoil text-white border border-white/25 transition'
-          : 'jump-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white/80 hover:bg-white/20 transition';
+          ? 'jump-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-white text-[#1B365D] transition'
+          : 'jump-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/80 hover:bg-white/10 transition';
       });
-      setTimeout(() => { if (mapObj) mapObj.invalidateSize(); }, 150);
-    }
+      document.querySelectorAll('.mob-jump-btn').forEach(btn => {
+        const active = btn.dataset.jump === screenKey;
+        btn.classList.toggle('text-[#1B365D]', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
 
-    function handleScreenJump(target) {
-      if (viewMode === 'single') {
-        switchSingleScreen(target);
-      } else {
-        const el = document.getElementById('screen-' + target);
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-        el.classList.add('ring-4', 'ring-amber-300/80');
-        setTimeout(() => el.classList.remove('ring-4', 'ring-amber-300/80'), 900);
+      if (screenKey === 'details') {
+        setTimeout(() => {
+          if (mapObj) mapObj.invalidateSize();
+          syncAllScreens();
+        }, 150);
       }
     }
 
     function selectCategory(btn, toolName) {
       document.querySelectorAll('.cat-card').forEach(c => {
-        c.classList.remove('bg-navySoil-soft', 'border-navySoil/30');
-        c.classList.add('bg-[#F4F6F8]', 'border-transparent');
+        c.classList.remove('bg-navySoil-soft', 'border-2', 'border-navySoil/40');
+        c.classList.add('bg-[#F4F6F8]', 'border', 'border-transparent');
       });
-      btn.classList.remove('bg-[#F4F6F8]', 'border-transparent');
-      btn.classList.add('bg-navySoil-soft', 'border-navySoil/30');
+      btn.classList.remove('bg-[#F4F6F8]', 'border', 'border-transparent');
+      btn.classList.add('bg-navySoil-soft', 'border-2', 'border-navySoil/40');
       selectedTool = toolName;
       syncAllScreens();
       showToast('Alsintan dipilih: ' + toolName);
-    }
-
-    function handleNavClick(tab) {
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('text-[#1B365D]', active);
-        btn.classList.toggle('text-slate-400', !active);
-      });
-      if (tab === 'farms') handleScreenJump('details');
-      else if (tab === 'stats') handleScreenJump('weather');
     }
 
     function evalRollTest(isCracked) {
@@ -615,11 +648,11 @@
       const container = document.getElementById('notes-list-container');
       const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       container.insertAdjacentHTML('afterbegin', `
-        <div class="flex items-center gap-2.5 bg-[#EEF4FA] p-2 rounded-xl border border-[#D9E4F2]">
-          <div class="w-9 h-9 rounded-lg bg-[#1B365D] text-white font-bold text-[10px] flex items-center justify-center flex-shrink-0">CATAT</div>
+        <div class="flex items-center gap-3 bg-[#EEF4FA] p-3 rounded-xl border border-[#D9E4F2]">
+          <div class="w-10 h-10 rounded-lg bg-[#1B365D] text-white font-bold text-[10px] flex items-center justify-center flex-shrink-0">CATAT</div>
           <div class="min-w-0 flex-1">
-            <div class="text-[11px] font-bold text-[#1B365D]">Hari Ini • ${now} WIB</div>
-            <p class="text-[10.5px] text-slate-700 leading-snug mt-0.5">${text.replace(/</g, '&lt;')}</p>
+            <div class="text-xs font-bold text-[#1B365D]">Hari Ini • ${now} WIB</div>
+            <p class="text-xs text-slate-700 leading-snug mt-0.5">${text.replace(/</g, '&lt;')}</p>
           </div>
         </div>
       `);
@@ -640,7 +673,6 @@
       document.getElementById('home-kec-title').textContent = 'KEC. ' + kec;
       document.getElementById('detail-kec-name').textContent = 'Kecamatan ' + kec.charAt(0) + kec.slice(1).toLowerCase();
 
-      // Update statistik dari webData
       if (webData) {
         const byKec = Object.fromEntries(webData.scenarios.Sedang.map(r => [r.kecamatan.trim().toUpperCase(), r]));
         const cur = byKec[kec];
@@ -687,32 +719,31 @@
 
       if (apiEst >= 65 || max3h >= 20 || sum24 >= 25) {
         pill.textContent = 'MERAH • DILARANG';
-        pill.className = 'text-[10px] font-extrabold text-white bg-rose-600 px-2.5 py-0.5 rounded-full';
-        wCard.className = 'bg-rose-800 rounded-[20px] p-4 text-white shadow-md transition-colors';
+        pill.className = 'text-xs font-extrabold text-white bg-rose-600 px-3 py-1 rounded-full';
+        wCard.className = 'bg-rose-800 rounded-[22px] p-5 text-white shadow-md transition-colors';
         wSub.textContent = 'Status: MERAH (Tunda Mobilisasi Alsintan)';
         advice.innerHTML = `<b class="text-rose-700">🛑 STATUS MERAH (API ${apiEst} mm):</b> Tanah jenuh & prakiraan hujan 24j ${sum24.toFixed(1)} mm. Tunda pelintasan <b>${selectedTool}</b> dan buka saluran cacing pematang.`;
       } else if (apiEst >= 30 || sum24 >= 5) {
         pill.textContent = 'KUNING • UJI 3 MM';
-        pill.className = 'text-[10px] font-extrabold text-white bg-amber-600 px-2.5 py-0.5 rounded-full';
-        wCard.className = 'bg-[#C85A32] rounded-[20px] p-4 text-white shadow-md transition-colors';
+        pill.className = 'text-xs font-extrabold text-white bg-amber-600 px-3 py-1 rounded-full';
+        wCard.className = 'bg-[#C85A32] rounded-[22px] p-5 text-white shadow-md transition-colors';
         wSub.textContent = 'Status: KUNING (Wajib Uji Gulung 3 mm)';
         advice.innerHTML = `<b class="text-amber-800">⚠️ STATUS KUNING (API ${apiEst} mm):</b> Kelembapan mendekati batas plastis. Wajib lakukan <b>Uji Gulung 3 mm</b> & prioritaskan <i>rubber crawler</i>.`;
       } else {
         pill.textContent = 'HIJAU • AMAN';
-        pill.className = 'text-[10px] font-extrabold text-white bg-emerald-600 px-2.5 py-0.5 rounded-full';
-        wCard.className = 'bg-[#1B365D] rounded-[20px] p-4 text-white shadow-md transition-colors';
+        pill.className = 'text-xs font-extrabold text-white bg-emerald-600 px-3 py-1 rounded-full';
+        wCard.className = 'bg-[#1B365D] rounded-[22px] p-5 text-white shadow-md transition-colors';
         wSub.textContent = 'Status: HIJAU (Aman Beroperasi)';
         advice.innerHTML = `<b class="text-emerald-800">✅ STATUS HIJAU (API ${apiEst} mm):</b> Daya dukung tanah memadai & cuaca 24 jam kondusif. <b>${selectedTool}</b> aman turun sesuai jadwal UPJA.`;
       }
 
-      // Render prakiraan per 3 jam di Screen 3
       document.getElementById('notes-list-container').innerHTML = next24.slice(0, 5).map(r => `
-        <div class="flex items-center justify-between bg-[#F7F9FC] px-3 py-2 rounded-xl border border-slate-100">
+        <div class="flex items-center justify-between bg-[#F7F9FC] px-3.5 py-2.5 rounded-xl border border-slate-100">
           <div>
-            <div class="text-[11px] font-bold text-[#1A222E]">${r.tgl} • ${r.jam} WIB</div>
-            <div class="text-[10px] text-slate-500">${r.desc} • RH ${r.hu}%</div>
+            <div class="text-xs font-bold text-[#1A222E]">${r.tgl} • ${r.jam} WIB</div>
+            <div class="text-[11px] text-slate-500">${r.desc} • RH ${r.hu}%</div>
           </div>
-          <div class="text-[11.5px] font-extrabold ${r.tp > 0 ? 'text-[#C85A32]' : 'text-[#1B365D]'}">${r.tp.toFixed(1)} mm</div>
+          <div class="text-xs font-extrabold ${r.tp > 0 ? 'text-[#C85A32]' : 'text-[#1B365D]'}">${r.tp.toFixed(1)} mm</div>
         </div>
       `).join('');
     }
@@ -720,14 +751,43 @@
     function renderMiniMapAndChart(kec, byKec) {
       if (!geoData) return;
       if (!mapObj) {
-        mapObj = L.map('mini-subang-map', { zoomControl: false, attributionControl: false }).setView([-6.46, 107.75], 8.7);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(mapObj);
+        // Default: OpenStreetMap + Pilihan Basemap Lainnya
+        const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        });
+        const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        });
+        const cartoLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        });
+        const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: '&copy; OpenTopoMap'
+        });
+
+        mapObj = L.map('mini-subang-map', {
+          center: [-6.46, 107.75],
+          zoom: 9.2,
+          layers: [osmStandard]
+        });
+
+        L.control.layers({
+          "🗺️ OpenStreetMap (Default)": osmStandard,
+          "🛰️ Citra Satelit (Petak Sawah)": esriSatellite,
+          "⬜ Peta Terang (Carto Light)": cartoLight,
+          "⛰️ Topografi (OpenTopoMap)": openTopo
+        }, null, { position: 'topright', collapsed: true }).addTo(mapObj);
       }
+
       if (geoLayer) mapObj.removeLayer(geoLayer);
       geoLayer = L.geoJSON(geoData, {
         style: f => {
           const k = f.properties.kecamatan.trim().toUpperCase();
-          return { fillColor: getColor(byKec[k]?.hektar_hari_berisiko || 0), weight: k === kec ? 2.2 : 0.7, color: k === kec ? '#000' : '#fff', fillOpacity: 0.82 };
+          return { fillColor: getColor(byKec[k]?.hektar_hari_berisiko || 0), weight: k === kec ? 2.5 : 1.0, color: k === kec ? '#000' : '#fff', fillOpacity: 0.65 };
         },
         onEachFeature: (f, layer) => {
           const k = f.properties.kecamatan.trim().toUpperCase();
@@ -745,11 +805,12 @@
       chartObj = new Chart(document.getElementById('miniApiChart'), {
         type: 'line',
         data: { labels, datasets: [{ data: apiVals, borderColor: '#1B365D', backgroundColor: 'rgba(27,54,93,0.12)', fill: true, borderWidth: 1.8, pointRadius: 0 }] },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { beginAtZero: true, ticks: { font: { size: 9 } } } } }
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { beginAtZero: true, ticks: { font: { size: 10 } } } } }
       });
     }
 
     async function initApp() {
+      checkSavedSession();
       try {
         const [wRes, gRes] = await Promise.all([fetch('./data/web_data.json'), fetch('./data/subang_kec.geojson')]);
         webData = await wRes.json();
