@@ -90,7 +90,7 @@
         </div>
 
         <p class="text-sm text-white/85 leading-relaxed mt-5 max-w-md">
-          Aplikasi pemantauan kelayakan operasional alsintan berbasis <b>Indeks Hujan Anteseden (API, k = 0,74)</b>, <b>Data Resmi BMKG</b>, dan <b>Uji Gulung Benang Tanah (3 mm)</b> untuk mencegah pemadatan tanah sawah.
+          Aplikasi pemantauan kelayakan operasional alsintan berbasis <b>Indeks Hujan Anteseden (Skenario Sedang, k = 0,90)</b>, <b>Kategori Prakiraan BMKG</b>, dan <b>Uji Gulung Benang Tanah (3 mm)</b> di 3 titik petak.
         </p>
       </div>
 
@@ -100,8 +100,8 @@
           <div class="text-[11px] text-[#D9E4F2]">Kecamatan Subang</div>
         </div>
         <div>
-          <div class="text-xl sm:text-2xl font-extrabold text-amber-300">k = 0,74</div>
-          <div class="text-[11px] text-[#D9E4F2]">Peluruhan Harian</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-amber-300">k = 0,90</div>
+          <div class="text-[11px] text-[#D9E4F2]">Skenario Sedang</div>
         </div>
         <div>
           <div class="text-xl sm:text-2xl font-extrabold text-emerald-300">Live</div>
@@ -252,7 +252,7 @@
         ================================================================== -->
         <section id="screen-home" class="space-y-5">
           <!-- Floating Status & Weather Card -->
-          <div onclick="switchSingleScreen('weather')" title="Klik untuk detail prakiraan BMKG" class="bg-white rounded-[22px] p-5 shadow-weather-card border border-gray-100 cursor-pointer hover:border-navySoil/30 transition">
+          <div onclick="switchSingleScreen('weather')" title="Klik untuk detail prakiraan BMKG & Uji Gulung" class="bg-white rounded-[22px] p-5 shadow-weather-card border border-gray-100 cursor-pointer hover:border-navySoil/30 transition">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2 text-[#1A222E] font-extrabold text-sm sm:text-base">
                 <span id="home-kec-title">KEC. CIPUNAGARA</span>
@@ -263,10 +263,10 @@
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-4">
                 <div class="text-3xl sm:text-4xl font-extrabold text-[#1A222E] tracking-tight leading-none">
-                  <span id="home-api-val">48</span><span class="text-sm font-bold text-slate-500 ml-1">mm</span>
+                  <span id="home-api-val">27</span><span class="text-sm font-bold text-slate-500 ml-1">mm</span>
                 </div>
                 <div class="text-xs font-medium text-slate-500 leading-snug border-l border-gray-200 pl-3.5">
-                  <div>24j BMKG: <span id="home-bmkg-24h" class="text-[#1A222E] font-bold">- mm</span></div>
+                  <div>BMKG 24j: <span id="home-bmkg-24h" class="text-[#1A222E] font-bold">Tanpa Hujan</span></div>
                   <div>Kadar Liat: <span id="home-clay-val" class="text-[#C85A32] font-bold">40.3%</span></div>
                 </div>
               </div>
@@ -295,14 +295,14 @@
               </div>
               <div class="bg-slate-50 p-2.5 rounded-xl">
                 <div class="text-[11px] text-slate-500 font-medium">Kelembapan</div>
-                <div id="m-hu" class="text-xs sm:text-sm font-bold text-[#1A222E] mt-0.5">86%</div>
+                <div id="m-hu" class="text-xs sm:text-sm font-bold text-[#1A222E] mt-0.5">82%</div>
               </div>
             </div>
 
             <!-- Slider Hujan Anteseden 3 Hari Terakhir -->
             <div class="pt-3.5">
               <div class="flex justify-between text-xs font-bold text-slate-700">
-                <span>Hujan 3 Hari Lalu di Petak:</span>
+                <span>Akumulasi Hujan 3 Hari Lalu di Petak:</span>
                 <span class="text-navySoil bg-navySoil-soft px-2.5 py-0.5 rounded-full"><span id="slider-rain-txt">30</span> mm</span>
               </div>
               <input type="range" id="rain-slider" min="0" max="120" step="5" value="30" oninput="document.getElementById('slider-rain-txt').textContent=this.value; syncAllScreens();" class="w-full accent-[#1B365D] h-2 bg-slate-200 rounded-lg cursor-pointer mt-2" />
@@ -355,7 +355,7 @@
                 <h2 class="text-base font-extrabold text-[#1A222E]">Peta Spasial 30 Kecamatan Subang</h2>
                 <p class="text-xs text-slate-500">Default OpenStreetMap • Gunakan tombol layer di pojok kanan atas peta untuk ganti basemap</p>
               </div>
-              <span class="text-xs font-extrabold bg-[#1B365D] text-white px-3 py-1 rounded-full">k = 0,74</span>
+              <span class="text-xs font-extrabold bg-[#1B365D] text-white px-3 py-1 rounded-full">Skenario Sedang (k = 0,90)</span>
             </div>
 
             <!-- Peta Interaktif Leaflet 30 Kecamatan Subang -->
@@ -379,21 +379,21 @@
             <!-- Grafik Dinamika API 2025/26 -->
             <div class="bg-[#F7F9FC] rounded-2xl p-4 border border-slate-100">
               <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-bold text-[#1A222E]">Kurva API Harian (Musim 2025/26)</span>
-                <span class="text-[11px] font-semibold text-[#1B365D]">Ambang Merah ≥ 80 mm</span>
+                <span class="text-xs font-bold text-[#1A222E]">Kurva API Harian (Musim Hujan 2025/2026)</span>
+                <span class="text-[11px] font-semibold text-[#1B365D]">Hijau &lt; 40 mm • Merah ≥ 80 mm</span>
               </div>
               <canvas id="miniApiChart" height="120"></canvas>
             </div>
 
             <div>
-              <h3 class="text-xs font-bold text-[#1A222E] mb-1">Validasi Fisik & Ketahanan Skenario</h3>
+              <h3 class="text-xs font-bold text-[#1A222E] mb-1">Kalibrasi Fisik & Ketahanan Skenario</h3>
               <p class="text-xs leading-relaxed text-slate-600">
-                Tervalidasi kelembapan tanah ERA5-Land (<b class="text-slate-800">0,292 → 0,442 m³/m³</b>) dan konsistensi peringkat lintas skenario <b class="text-[#1B365D]">ρ = 0,984–0,996</b>.
+                Kalibrasi terhadap lengas tanah ERA5-Land memuncak pada <b class="text-slate-800">k = 0,74 (ρ = 0,514)</b> dan stabil di dataran <b class="text-slate-800">k = 0,70–0,92</b> (Hijau <b class="text-slate-800">0,292</b> → Kuning <b class="text-slate-800">0,410</b> → Merah <b class="text-slate-800">0,442 m³/m³</b>), dengan peringkat lintas skenario konsisten <b class="text-[#1B365D]">ρ = 0,984–0,996</b>.
               </p>
             </div>
 
             <button onclick="switchSingleScreen('weather')" class="w-full py-3 rounded-full bg-[#1B365D] hover:bg-[#122642] text-white font-semibold text-xs sm:text-sm shadow-pill-btn flex items-center justify-center gap-2 transition">
-              <span>🖐️ Lanjut Uji Gulung Tanah (3 mm)</span>
+              <span>🖐️ Lanjut Uji Gulung Tanah (3 mm di 3 Titik)</span>
             </button>
           </div>
         </section>
@@ -407,9 +407,9 @@
           <div id="weather-top-card" class="bg-[#1B365D] rounded-[22px] p-5 text-white shadow-md transition-colors">
             <div class="flex items-center justify-between">
               <div>
-                <div id="w-loc-date" class="text-xs font-medium text-[#D9E4F2]">API BMKG • Cipunagara</div>
-                <div class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-none mt-2">
-                  <span id="w-rain-total">0.0</span><span class="text-base font-bold ml-1">mm / 24j</span>
+                <div id="w-loc-date" class="text-xs font-medium text-[#D9E4F2]">Kategori Prakiraan BMKG • Cipunagara</div>
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none mt-2">
+                  <span id="w-rain-total">Tanpa Hujan</span>
                 </div>
                 <div id="w-status-sub" class="text-xs font-semibold text-amber-300 mt-2">Status: Memuat data...</div>
               </div>
@@ -424,30 +424,33 @@
             </div>
 
             <div id="w-advisory-line" class="border-t border-white/15 mt-3 pt-2.5 text-xs font-medium text-[#EBF4FA]">
-              Prakiraan per 3 jam langsung dari server BMKG.
+              Prakiraan BMKG dibaca sebagai kategori cuaca untuk melengkapi indeks API & uji gulung SNI 1966:2008.
             </div>
           </div>
 
           <!-- Uji Gulung Benang Tanah (3 mm) & Jadwal 3-Jam BMKG -->
           <div class="bg-white rounded-[22px] p-5 shadow-sm border border-gray-100 space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-[#1A222E]">Uji Gulung Tanah (3 mm)</h3>
+              <div>
+                <h3 class="text-sm font-bold text-[#1A222E]">Uji Gulung Benang Tanah (3 mm — SNI 1966:2008)</h3>
+                <p class="text-[11px] text-slate-500">Wajib di 3 titik petak pada Zona Kuning (atau Merah bila panen mendesak)</p>
+              </div>
               <button onclick="openNoteModal()" class="text-xs font-bold text-[#1B365D] bg-[#EEF4FA] px-3 py-1.5 rounded-full hover:bg-blue-100 transition">+ Catat Petak</button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button onclick="evalRollTest(true)" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
-                <div class="text-xs font-extrabold text-emerald-800">✅ Gulungan Retak</div>
-                <div class="text-[11px] text-emerald-700 mt-0.5">Patah sebelum Ø 3 mm (Aman masuk alsintan)</div>
+                <div class="text-xs font-extrabold text-emerald-800">✅ Pilinan Retak / Patah (&lt; 3 mm)</div>
+                <div class="text-[11px] text-emerald-700 mt-0.5">Syarat perlu terpenuhi: hanya alat tekanan kontak rendah di jalur tetap</div>
               </button>
               <button onclick="evalRollTest(false)" class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left transition">
-                <div class="text-xs font-extrabold text-rose-800">🛑 Gulungan Utuh</div>
-                <div class="text-[11px] text-rose-700 mt-0.5">Lengket seperti cacing (Tunda masuk alsintan)</div>
+                <div class="text-xs font-extrabold text-rose-800">🛑 Pilinan Utuh &amp; Lengket</div>
+                <div class="text-[11px] text-rose-700 mt-0.5">Tanah masih plastis: tunda &amp; dilarang bagi alsintan berat</div>
               </button>
             </div>
 
             <div>
-              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Prakiraan Per 3 Jam BMKG & Catatan Petak</h4>
+              <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Kategori Cuaca Per 3 Jam BMKG &amp; Catatan Petak</h4>
               <div id="notes-list-container" class="space-y-2.5"></div>
             </div>
 
@@ -460,10 +463,10 @@
           <div id="note-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
             <div class="w-full max-w-md bg-white rounded-3xl p-5 shadow-2xl border border-gray-100">
               <div class="flex items-center justify-between mb-3">
-                <h4 class="text-sm font-bold text-[#1A222E]">Catat Hasil Cek Petak Sawah</h4>
+                <h4 class="text-sm font-bold text-[#1A222E]">Catat Hasil Cek 3 Titik Petak Sawah</h4>
                 <button onclick="closeNoteModal()" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center">✕</button>
               </div>
-              <textarea id="new-note-text" rows="3" placeholder="Contoh: Blok Utara Desa Tanjung masih tergenang, jadwal combine ditunda 2 hari..." class="w-full rounded-xl bg-[#F4F6F9] p-3 text-xs sm:text-sm text-[#1A222E] focus:outline-none focus:ring-2 focus:ring-[#1B365D] resize-none"></textarea>
+              <textarea id="new-note-text" rows="3" placeholder="Contoh: Uji gulung 3 titik Blok Utara Ds. Tanjung retak sebelum 3 mm, combine rantai karet masuk lewat jalur tetap..." class="w-full rounded-xl bg-[#F4F6F9] p-3 text-xs sm:text-sm text-[#1A222E] focus:outline-none focus:ring-2 focus:ring-[#1B365D] resize-none"></textarea>
               <div class="flex gap-2 mt-3">
                 <button onclick="closeNoteModal()" class="flex-1 py-2.5 rounded-full bg-gray-100 text-slate-600 text-xs font-semibold">Batal</button>
                 <button onclick="saveNewNote()" class="flex-1 py-2.5 rounded-full bg-[#1B365D] text-white text-xs font-semibold shadow-sm">Simpan</button>
@@ -569,7 +572,7 @@
       toastTimeout = setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2600);
+      }, 2800);
     }
 
     function switchSingleScreen(screenKey) {
@@ -614,15 +617,18 @@
       showToast('Alsintan dipilih: ' + toolName);
     }
 
+    // Sesuai Tabel 2 Esai: Uji gulung adalah syarat perlu, bukan jaminan bebas pemadatan
     function evalRollTest(isCracked) {
+      const isLowPressure = selectedTool.includes('Crawler') || selectedTool.includes('Rantai Karet');
       if (isCracked) {
-        showToast('✅ Uji Gulung AMAN: Kadar air di bawah batas plastis!');
-        document.getElementById('home-advice-box').innerHTML =
-          `<b class="text-emerald-700">✅ VERIFIKASI LAPANGAN AMAN:</b> Gulungan tanah retak sebelum diameter 3 mm. <b>${selectedTool}</b> diizinkan beroperasi dengan jalur lintasan tetap.`;
+        showToast('✅ Pilinan retak (< 3 mm): hanya alat tekanan kontak rendah di jalur tetap.');
+        document.getElementById('home-advice-box').innerHTML = isLowPressure
+          ? `<b class="text-emerald-700">✅ UJI GULUNG 3 TITIK RETAK (&lt; 3 mm):</b> Syarat perlu terpenuhi. <b>${selectedTool}</b> diizinkan beroperasi <b>hanya melalui jalur lintasan tetap</b> (dan dicatat jika zona Merah mendesak).`
+          : `<b class="text-amber-800">⚠️ UJI GULUNG RETAK, GANTI ALAT:</b> Uji gulung adalah syarat perlu, bukan jaminan. Pada zona Kuning/Merah, <b>${selectedTool}</b> tidak disarankan; gunakan <b>alat bertekanan kontak rendah (combine rantai karet) di jalur tetap</b>.`;
       } else {
-        showToast('🛑 Uji Gulung BAHAYA: Tanah plastis, tunda alsintan!');
+        showToast('🛑 Pilinan utuh & lengket: tanah plastis, dilarang masuk!');
         document.getElementById('home-advice-box').innerHTML =
-          `<b class="text-rose-700">🛑 VERIFIKASI LAPANGAN TUNDA:</b> Gulungan tanah utuh & lengket (melampaui batas plastis). Dilarang memasukkan <b>${selectedTool}</b> agar tidak memadatkan subsoil!`;
+          `<b class="text-rose-700">🛑 UJI GULUNG 3 TITIK UTUH &amp; LENGKET:</b> Tanah masih plastis dan mudah terdeformasi. <b>Dilarang memasukkan ${selectedTool}</b> maupun alsintan berat ke petak sawah; tunda hingga tanah mengering.`;
       }
     }
 
@@ -630,7 +636,8 @@
       const desa = document.getElementById('desa-select').selectedOptions[0].text;
       const st = document.getElementById('home-status-pill').textContent;
       const apiVal = document.getElementById('home-api-val').textContent;
-      const msg = `*SIPADAT SUBANG — INFO KELAYAKAN ALSINTAN*%0A📍 Lokasi: ${desa}%0A🚦 Status: *${st}* (API: ${apiVal} mm)%0A🚜 Alat: ${selectedTool}%0A🔗 Cek Peta & Uji Gulung Tanah: ${window.location.href}`;
+      const bmkgCat = document.getElementById('home-bmkg-24h').textContent;
+      const msg = `*SIPADAT SUBANG — INFO KELAYAKAN ALSINTAN*%0A📍 Lokasi: ${desa}%0A🚦 Status: *${st}* (API: ${apiVal} mm | BMKG: ${bmkgCat})%0A🚜 Alat: ${selectedTool}%0A🖐️ Protokol: Uji gulung 3 mm di 3 titik &amp; jalur tetap%0A🔗 Aplikasi: ${window.location.href}`;
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     }
 
@@ -664,6 +671,16 @@
       return val > 500000 ? '#991B1B' : val > 400000 ? '#C85A32' : val > 300000 ? '#D97706' : val > 200000 ? '#2A528A' : '#64748B';
     }
 
+    // Klasifikasi kategori cuaca BMKG sesuai Bagian 2.5 & Tabel 2 Esai
+    function classifyBmkgCategory(rows) {
+      const descs = rows.map(r => (r.desc || '').toLowerCase());
+      const hasHeavy = descs.some(d => d.includes('lebat') || d.includes('petir') || d.includes('sedang'));
+      const hasLight = descs.some(d => d.includes('hujan'));
+      if (hasHeavy) return { level: 'heavy', label: 'Hujan Sedang–Lebat' };
+      if (hasLight) return { level: 'light', label: 'Hujan Ringan' };
+      return { level: 'none', label: 'Tanpa Hujan' };
+    }
+
     async function syncAllScreens() {
       const sel = document.getElementById('desa-select');
       const adm4 = sel.value;
@@ -687,29 +704,28 @@
         renderMiniMapAndChart(kec, byKec);
       }
 
-      // Fetch Live BMKG
+      // Fetch Live BMKG (dibaca sebagai kategori cuaca, bukan milimeter hujan)
       let rows = [];
       try {
         const res = await fetch(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4}`);
         const js = await res.json();
         js.data[0].cuaca.forEach(blok => blok.forEach(i => {
-          rows.push({ jam: i.local_datetime.slice(11, 16), tgl: i.local_datetime.slice(5, 10), tp: parseFloat(i.tp || 0), hu: i.hu || 85, desc: i.weather_desc || 'Berawan' });
+          rows.push({ jam: i.local_datetime.slice(11, 16), tgl: i.local_datetime.slice(5, 10), hu: i.hu || 85, desc: i.weather_desc || 'Berawan' });
         }));
       } catch (e) {
-        rows = [{ jam: '06:00', tgl: 'Live', tp: 0, hu: 82, desc: 'Mode Offline' }];
+        rows = [{ jam: '06:00', tgl: 'Live', hu: 82, desc: 'Berawan' }];
       }
 
       const next24 = rows.slice(0, 8);
-      const sum24 = next24.reduce((a, b) => a + b.tp, 0);
-      const max3h = Math.max(...next24.map(r => r.tp), 0);
-      const factor = selectedTool.includes('Truk') ? 1.2 : (selectedTool.includes('Traktor') ? 1.1 : 1.0);
-      const apiEst = Math.round((0.85 * rain3d + sum24) * factor);
+      const bmkgCat = classifyBmkgCategory(next24);
+      // Estimasi API dengan k = 0.90 (Skenario Sedang) dari akumulasi hujan 3 hari terakhir
+      const apiEst = Math.round(0.90 * rain3d);
 
       document.getElementById('home-api-val').textContent = apiEst;
-      document.getElementById('home-bmkg-24h').textContent = sum24.toFixed(1) + ' mm';
+      document.getElementById('home-bmkg-24h').textContent = bmkgCat.label;
       document.getElementById('m-hu').textContent = (next24[0]?.hu || 85) + '%';
-      document.getElementById('w-loc-date').textContent = `API BMKG Live • Kec. ${kec}`;
-      document.getElementById('w-rain-total').textContent = sum24.toFixed(1);
+      document.getElementById('w-loc-date').textContent = `Kategori Prakiraan BMKG 24j • Kec. ${kec}`;
+      document.getElementById('w-rain-total').textContent = bmkgCat.label;
       document.getElementById('w-cond-label').textContent = next24[0]?.desc || 'Berawan';
 
       const pill = document.getElementById('home-status-pill');
@@ -717,33 +733,34 @@
       const wCard = document.getElementById('weather-top-card');
       const wSub = document.getElementById('w-status-sub');
 
-      if (apiEst >= 65 || max3h >= 20 || sum24 >= 25) {
+      // Ambang sesuai Tabel 2 Esai: Hijau (<40 mm & tanpa hujan), Kuning (40-79 mm atau hujan ringan), Merah (>=80 mm atau hujan sedang-lebat)
+      if (apiEst >= 80 || bmkgCat.level === 'heavy') {
         pill.textContent = 'MERAH • DILARANG';
         pill.className = 'text-xs font-extrabold text-white bg-rose-600 px-3 py-1 rounded-full';
         wCard.className = 'bg-rose-800 rounded-[22px] p-5 text-white shadow-md transition-colors';
-        wSub.textContent = 'Status: MERAH (Tunda Mobilisasi Alsintan)';
-        advice.innerHTML = `<b class="text-rose-700">🛑 STATUS MERAH (API ${apiEst} mm):</b> Tanah jenuh & prakiraan hujan 24j ${sum24.toFixed(1)} mm. Tunda pelintasan <b>${selectedTool}</b> dan buka saluran cacing pematang.`;
-      } else if (apiEst >= 30 || sum24 >= 5) {
-        pill.textContent = 'KUNING • UJI 3 MM';
+        wSub.textContent = 'Status: MERAH (API ≥ 80 mm atau Hujan Sedang–Lebat)';
+        advice.innerHTML = `<b class="text-rose-700">🛑 STATUS MERAH (API ${apiEst} mm • BMKG: ${bmkgCat.label}):</b> Dilarang bagi alsintan berat (<b>${selectedTool}</b>). Bila panen mendesak, wajib <b>Uji Gulung 3 mm di 3 titik</b>; hanya jika pilinan retak, alat bertekanan kontak rendah boleh masuk lewat jalur tetap dan dicatat.`;
+      } else if (apiEst >= 40 || bmkgCat.level === 'light') {
+        pill.textContent = 'KUNING • UJI 3 TITIK';
         pill.className = 'text-xs font-extrabold text-white bg-amber-600 px-3 py-1 rounded-full';
         wCard.className = 'bg-[#C85A32] rounded-[22px] p-5 text-white shadow-md transition-colors';
-        wSub.textContent = 'Status: KUNING (Wajib Uji Gulung 3 mm)';
-        advice.innerHTML = `<b class="text-amber-800">⚠️ STATUS KUNING (API ${apiEst} mm):</b> Kelembapan mendekati batas plastis. Wajib lakukan <b>Uji Gulung 3 mm</b> & prioritaskan <i>rubber crawler</i>.`;
+        wSub.textContent = 'Status: KUNING (Wajib Uji Gulung 3 mm di 3 Titik)';
+        advice.innerHTML = `<b class="text-amber-800">⚠️ STATUS KUNING (API ${apiEst} mm • BMKG: ${bmkgCat.label}):</b> Wajib lakukan <b>Uji Gulung 3 mm di 3 titik petak</b>. Jika pilinan retak: hanya alat bertekanan kontak rendah (combine rantai karet) di jalur tetap; jika pilinan utuh: tunda operasi.`;
       } else {
         pill.textContent = 'HIJAU • AMAN';
         pill.className = 'text-xs font-extrabold text-white bg-emerald-600 px-3 py-1 rounded-full';
         wCard.className = 'bg-[#1B365D] rounded-[22px] p-5 text-white shadow-md transition-colors';
-        wSub.textContent = 'Status: HIJAU (Aman Beroperasi)';
-        advice.innerHTML = `<b class="text-emerald-800">✅ STATUS HIJAU (API ${apiEst} mm):</b> Daya dukung tanah memadai & cuaca 24 jam kondusif. <b>${selectedTool}</b> aman turun sesuai jadwal UPJA.`;
+        wSub.textContent = 'Status: HIJAU (API < 40 mm & Tanpa Hujan)';
+        advice.innerHTML = `<b class="text-emerald-800">✅ STATUS HIJAU (API ${apiEst} mm • BMKG: ${bmkgCat.label}):</b> Semua alsintan (<b>${selectedTool}</b>) boleh beroperasi tanpa wajib uji gulung; tetap gunakan <b>jalur lintasan tetap</b>.`;
       }
 
       document.getElementById('notes-list-container').innerHTML = next24.slice(0, 5).map(r => `
         <div class="flex items-center justify-between bg-[#F7F9FC] px-3.5 py-2.5 rounded-xl border border-slate-100">
           <div>
             <div class="text-xs font-bold text-[#1A222E]">${r.tgl} • ${r.jam} WIB</div>
-            <div class="text-[11px] text-slate-500">${r.desc} • RH ${r.hu}%</div>
+            <div class="text-[11px] text-slate-500">Kelembapan Udara (RH) ${r.hu}%</div>
           </div>
-          <div class="text-xs font-extrabold ${r.tp > 0 ? 'text-[#C85A32]' : 'text-[#1B365D]'}">${r.tp.toFixed(1)} mm</div>
+          <div class="text-xs font-extrabold ${r.desc.toLowerCase().includes('hujan') ? 'text-[#C85A32]' : 'text-[#1B365D]'}">${r.desc}</div>
         </div>
       `).join('');
     }
@@ -751,7 +768,6 @@
     function renderMiniMapAndChart(kec, byKec) {
       if (!geoData) return;
       if (!mapObj) {
-        // Default: OpenStreetMap + Pilihan Basemap Lainnya
         const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; OpenStreetMap contributors'
